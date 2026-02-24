@@ -1,0 +1,28 @@
+services:
+  # Service 1: Database (PostgreSQL)
+  database:
+    image: postgres:13
+    environment:
+      # การส่งค่าเข้าไปใน Container
+      POSTGRES_USER: ${DB_USER}        # อ่านค่า DB_USER จาก .env
+      POSTGRES_PASSWORD: ${DB_PASSWORD} # อ่านค่า DB_PASSWORD จาก .env
+      POSTGRES_DB: ${DB_NAME}
+    volumes:
+      - db_data:/var/lib/postgresql/data
+
+  # Service 2: Web Application
+  webapp:
+    build: .
+    ports:
+      # การใช้ค่า Config ในระดับ Docker Compose (Port Mapping)
+      - "${HOST_PORT}:3000" 
+    environment:
+      # ส่งค่า Node Environment เข้าไปในแอป
+      - NODE_ENV=${NODE_ENV}
+      # ส่งค่า Connection String โดยประกอบร่างตัวแปรเข้าด้วยกัน
+      - DB_URL=postgres://${DB_USER}:${DB_PASSWORD}@database:5432/${DB_NAME}
+    depends_on:
+      - database
+
+volumes:
+  db_data:
